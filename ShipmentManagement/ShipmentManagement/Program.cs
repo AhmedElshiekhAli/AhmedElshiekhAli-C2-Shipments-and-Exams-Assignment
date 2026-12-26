@@ -1,4 +1,6 @@
-﻿namespace ShipmentManagement
+﻿using System.Text;
+
+namespace ShipmentManagement
 {
     internal class Program
     {
@@ -17,7 +19,7 @@
                         Console.Write("Shipment reference: ");
                     };
                     //SH-1234
-                    string? shep_ref= Console.ReadLine();
+                    string? shep_ref= Console.ReadLine()??"";
                     shep_ref = shep_ref.Trim();
                     string refChar = "", refDig = "";
                     for (int i = 0; i < shep_ref.Length; i++)
@@ -42,6 +44,32 @@
                         check = false;
                     }
 
+                }
+                
+                StringBuilder name=new StringBuilder();
+                bool checkName = true;
+                while (true)
+                {
+                    if(checkName){ Console.Write("Customer name: "); }
+                    else
+                    {
+                        Console.WriteLine("Invalid name. Use letters and spaces only.");
+                        Console.Write("Customer name: ");
+                    }
+                    name.Append(Console.ReadLine());
+                    if (name.ToString().Any(char.IsDigit))
+                    {
+                        checkName = false;
+                        continue;
+                    }
+                    name.ToString().Trim();
+                    string[] names = name.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    for (int i = 0; i < names.Length; i++)
+                    {
+                        names[i] = char.ToUpper(names[i][0]) + names[i].Substring(1).ToLower();
+                    }
+                    name = new StringBuilder(string.Join(" ", names));
+                    break;
                 }
                 
             }
