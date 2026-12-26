@@ -1,4 +1,6 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
+using System.Timers;
 using System.Xml.Linq;
 
 namespace ShipmentManagement
@@ -31,6 +33,23 @@ namespace ShipmentManagement
         static bool Category(string? category)
         {
             return category == "express" || category == "standard" || category == "heavy cargo";
+        }
+        static string ConDateTime(string con)
+        {
+            string s = "";
+            if (con == "Berlin")
+            {
+                s = "Europe/Berlin";
+            }
+            else if(con== "Cairo")
+            {
+                s = "Africa/Cairo";
+            }
+            else
+            {
+                s = "Asia/Dubai";
+            }
+            return s;
         }
         static void Main(string[] args)
         {
@@ -159,8 +178,38 @@ namespace ShipmentManagement
                     origin = char.ToUpper(origin[0]) + origin.Substring(1).ToLower();
                     destination = char.ToUpper(destination[0]) + destination.Substring(1).ToLower();
                     category = char.ToUpper(category[0]) + category.Substring(1).ToLower();
-                    
+                    break;
                 }
+                DateTime dateTime;
+                while (true)
+                {
+                    Console.Write("Registration date (yyyy-MM-dd): ");
+                    string? Date = Console.ReadLine();
+                    Console.Write("Registration time (HH:mm): ");
+                    string? Time = Console.ReadLine();
+                    Date = Date.Trim();
+                    Time = Time.Trim();
+                    string result = Date + " " + Time;
+                    if(!DateTime.TryParseExact(result,"yyyy-MM-dd HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out DateTime newDateTime))
+                    {
+                        Console.WriteLine("Invalid date or time.");
+                        continue;
+                    }
+                    TimeZoneInfo zone=TimeZoneInfo.FindSystemTimeZoneById(ConDateTime(origin));
+                    if (zone.IsInvalidTime(newDateTime))
+                    {
+                        Console.WriteLine("This time does not exist. Enter another time.");
+                        continue;
+                    }
+                    if (zone.IsAmbiguousTime(newDateTime))
+                    {
+                        Console.WriteLine("This time happens twice.Enter another time.");
+                        continue;
+                    }
+                    dateTime = newDateTime;
+                    break;
+                }
+                
             }
         }
     }
